@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gesture Meme Reactor</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Meme Reactor</h1>
+        <p class="subtitle">Flash a hand pose at your camera and the page hunts down its matching meme in real time.</p>
+      </div>
+      <div class="status-pill" id="cameraStatus">Starting camera</div>
+    </header>
+
+    <main>
+      <section class="stage" aria-label="Webcam hand tracking area">
+        <div class="video-wrap">
+          <video id="inputVideo" playsinline></video>
+          <canvas id="overlayCanvas"></canvas>
+          <div class="video-vignette"></div>
+        </div>
+        <div class="hud">
+          <div class="gesture-panel">
+            <span class="label">Detected gesture</span>
+            <div class="gesture-name" id="gestureName">Show a hand</div>
+          </div>
+          <div class="confidence">
+            <span class="label">Confidence <strong id="confidenceText">0%</strong></span>
+            <div class="meter" aria-hidden="true"><span id="confidenceFill"></span></div>
+          </div>
+        </div>
+        <div class="tooltip" id="coordTooltip"></div>
+      </section>
+
+      <section class="meme-zone" aria-label="Matching meme display">
+        <div class="meme-head">
+          <h2>Matched Meme</h2>
+          <button id="randomButton" type="button">Random meme</button>
+        </div>
+        <div class="meme-card" id="memeCard">
+          <div class="empty-state">Waiting for a confident pose. Try peace, thumbs up, pointing, call me, or fist.</div>
+        </div>
+        <div>
+          <span class="label">Recent gestures</span>
+          <div class="history" id="history"></div>
+        </div>
+      </section>
+
+      <section class="strip" id="gestureStrip" aria-label="Available gestures"></section>
+    </main>
+  </div>
+</body>
+</html>
