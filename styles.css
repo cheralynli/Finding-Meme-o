@@ -1,18 +1,22 @@
 :root {
   color-scheme: dark;
-  --bg: #050816;
-  --panel: rgba(10, 16, 38, 0.82);
-  --panel-strong: rgba(13, 21, 50, 0.96);
-  --line: rgba(76, 255, 214, 0.24);
-  --cyan: #28f7ff;
-  --green: #42ff9f;
-  --pink: #ff4fd8;
-  --yellow: #ffe76b;
-  --text: #eef7ff;
-  --muted: #91a4be;
-  --danger: #ff5f88;
-  --shadow: 0 0 34px rgba(40, 247, 255, 0.18);
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ink: #08212a;
+  --paper: #fff2c7;
+  --sea: #13728b;
+  --sea-dark: #07506b;
+  --sea-darker: #05344f;
+  --foam: #d6fff6;
+  --coral: #ff7b45;
+  --orange: #ffb347;
+  --yellow: #ffe16b;
+  --weed: #1fa36a;
+  --weed-dark: #0d704f;
+  --panel: #f7dda0;
+  --panel-blue: #bdeee7;
+  --muted: #27616b;
+  --shadow: 8px 9px 0 rgba(4, 26, 38, 0.55);
+  --book-height: 580px;
+  font-family: "Gaegu", "Bradley Hand", "Segoe Print", cursive;
 }
 
 * {
@@ -23,27 +27,194 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  color: var(--text);
-  background:
-    radial-gradient(circle at 18% 8%, rgba(255, 79, 216, 0.18), transparent 32rem),
-    radial-gradient(circle at 85% 18%, rgba(40, 247, 255, 0.14), transparent 30rem),
-    linear-gradient(135deg, #050816 0%, #090d20 46%, #12071b 100%);
+  color: var(--ink);
+  background-color: var(--sea);
+  background-image:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 12px, transparent 12px),
+    linear-gradient(0deg, var(--sea-dark) 12px, transparent 12px),
+    linear-gradient(90deg, transparent 0 32px, rgba(255, 255, 255, 0.08) 32px 44px, transparent 44px 88px),
+    linear-gradient(0deg, var(--sea-darker) 0 96px, transparent 96px);
+  background-size: 96px 96px, 96px 96px, 176px 176px, 100% 100%;
+  image-rendering: pixelated;
 }
 
 body::before {
   content: "";
   position: fixed;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
-  opacity: 0.18;
   background-image:
-    linear-gradient(rgba(40, 247, 255, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 79, 216, 0.14) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, black, transparent 84%);
+    radial-gradient(circle, #eaffff 0 4px, transparent 5px),
+    radial-gradient(circle, #eaffff 0 3px, transparent 4px),
+    radial-gradient(circle, #eaffff 0 2px, transparent 3px);
+  background-position: 8% 72%, 86% 16%, 63% 46%;
+  background-size: 190px 190px, 250px 250px, 150px 150px;
+  opacity: 0.42;
+  animation: bubbleDrift 9s steps(5, end) infinite;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  height: 92px;
+  pointer-events: none;
+  background-color: #e5bc6c;
+  background-image:
+    linear-gradient(90deg, #d5a85d 16px, transparent 16px),
+    linear-gradient(0deg, rgba(80, 50, 20, 0.16) 8px, transparent 8px);
+  background-size: 48px 24px, 32px 32px;
+  border-top: 5px solid #633c23;
+}
+
+.doodle-sea {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fish {
+  position: absolute;
+  width: 86px;
+  height: 48px;
+  border: 4px solid var(--ink);
+  border-radius: 55% 45% 48% 52% / 58% 50% 50% 42%;
+  background: var(--orange);
+  box-shadow: 5px 5px 0 rgba(4, 26, 38, 0.36);
+  animation: dumbSwim 13s steps(9, end) infinite;
+}
+
+.fish::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 10px;
+  width: 28px;
+  height: 26px;
+  border: 4px solid var(--ink);
+  border-right: 0;
+  background: var(--coral);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.fish::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  top: 0;
+  width: 12px;
+  height: 48px;
+  background:
+    linear-gradient(0deg, transparent 0 8px, var(--ink) 8px 12px, transparent 12px 20px, var(--ink) 20px 24px, transparent 24px);
+}
+
+.eye {
+  position: absolute;
+  right: 13px;
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: white;
+}
+
+.eye::after {
+  content: "";
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 5px;
+  height: 5px;
+  background: var(--ink);
+}
+
+.mouth {
+  position: absolute;
+  right: 4px;
+  top: 30px;
+  width: 12px;
+  height: 8px;
+  border-bottom: 3px solid var(--ink);
+  transform: rotate(16deg);
+}
+
+.fish-a {
+  top: 106px;
+  left: 5vw;
+  transform: rotate(-8deg);
+}
+
+.fish-b {
+  top: 430px;
+  right: 8vw;
+  background: #ffdc58;
+  transform: rotate(5deg) scaleX(-1);
+  animation-duration: 16s;
+}
+
+.fish-c {
+  top: 250px;
+  right: 28vw;
+  width: 60px;
+  height: 38px;
+  background: #ff8cbd;
+  transform: rotate(12deg);
+  animation-duration: 10s;
+}
+
+.fish-d {
+  bottom: 132px;
+  left: 34vw;
+  width: 68px;
+  height: 40px;
+  background: #97f6a8;
+  transform: rotate(-14deg) scaleX(-1);
+  animation-duration: 18s;
+}
+
+.weed {
+  position: absolute;
+  bottom: 78px;
+  width: 22px;
+  background: var(--weed);
+  border: 4px solid var(--ink);
+  box-shadow:
+    22px 18px 0 var(--weed-dark),
+    44px -10px 0 var(--weed),
+    66px 12px 0 var(--weed-dark);
+  image-rendering: pixelated;
+}
+
+.weed-a {
+  left: 36px;
+  height: 106px;
+}
+
+.weed-b {
+  left: 16vw;
+  height: 70px;
+}
+
+.weed-c {
+  right: 18vw;
+  height: 120px;
+}
+
+.weed-d {
+  right: 52px;
+  height: 92px;
 }
 
 .app {
+  position: relative;
+  z-index: 2;
   width: min(1180px, calc(100% - 28px));
   margin: 0 auto;
   padding: 24px 0 36px;
@@ -58,64 +229,110 @@ header {
 }
 
 h1 {
+  display: inline-block;
   margin: 0;
-  font-size: clamp(2rem, 5vw, 4.7rem);
-  line-height: 0.95;
+  color: var(--paper);
+  font-size: clamp(2.3rem, 7vw, 5.9rem);
+  font-family: "Gaegu", "Bradley Hand", cursive;
+  line-height: 0.88;
   letter-spacing: 0;
-  text-transform: uppercase;
-  text-shadow: 0 0 22px rgba(40, 247, 255, 0.35), 0 0 42px rgba(255, 79, 216, 0.2);
+  text-transform: none;
+  text-shadow:
+    4px 4px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    2px -2px 0 var(--ink);
+  transform: rotate(-2deg);
+}
+
+h1::after {
+  content: "  <><";
+  color: var(--orange);
+  font-size: 0.48em;
+  text-shadow: 3px 3px 0 var(--ink);
 }
 
 .subtitle {
-  max-width: 560px;
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.55;
+  display: inline-block;
+  max-width: min(520px, 100%);
+  margin: 14px 0 0 10px;
+  padding: 4px 10px 6px;
+  color: var(--paper);
+  font-family: "Gaegu", "Bradley Hand", "Segoe Print", cursive;
+  font-size: clamp(1.45rem, 3vw, 2.25rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-shadow: 2px 2px 0 var(--ink);
+  transform: rotate(1.2deg);
 }
 
 .status-pill {
   min-width: 188px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: rgba(5, 8, 22, 0.72);
-  box-shadow: var(--shadow);
-  color: var(--green);
-  font-weight: 800;
+  padding: 11px 13px;
+  border: 4px solid var(--ink);
+  border-radius: 18px 11px 20px 9px;
+  background: var(--yellow);
+  box-shadow: 5px 6px 0 var(--ink);
+  color: var(--ink);
+  font-weight: 900;
   text-align: center;
   text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 0.08em;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  transform: rotate(2deg);
 }
 
 main {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
-  gap: 18px;
-  align-items: stretch;
+  gap: 22px;
+  align-items: start;
+  padding: 22px 22px 18px;
+  border: 6px solid var(--ink);
+  border-radius: 24px 14px 28px 13px;
+  background: var(--paper);
+  box-shadow: 11px 12px 0 rgba(4, 26, 38, 0.62);
+}
+
+main::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  bottom: 134px;
+  left: calc(54% + 2px);
+  z-index: 0;
+  width: 12px;
+  border-left: 4px solid var(--ink);
+  border-right: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #d8b26b;
+  transform: rotate(1deg);
 }
 
 .stage,
 .meme-zone,
 .strip {
-  border: 1px solid var(--line);
-  background: var(--panel);
+  position: relative;
+  z-index: 1;
+  border: 5px solid var(--ink);
+  background: var(--panel-blue);
   box-shadow: var(--shadow);
-  backdrop-filter: blur(18px);
 }
 
 .stage {
   position: relative;
-  min-height: 520px;
+  height: var(--book-height);
+  min-height: 0;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 19px 10px 24px 13px;
+  transform: rotate(-0.45deg);
 }
 
 .video-wrap {
   position: absolute;
   inset: 0;
-  background: #030612;
+  background: #0c3c51;
 }
 
 video,
@@ -137,9 +354,7 @@ canvas {
   inset: 0;
   z-index: 3;
   pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(5, 8, 22, 0.88), transparent 36%),
-    radial-gradient(circle at center, transparent 48%, rgba(5, 8, 22, 0.28));
+  background: transparent;
 }
 
 .hud {
@@ -152,11 +367,13 @@ canvas {
   align-items: end;
 }
 
-.gesture-panel {
+.gesture-panel,
+.confidence {
   padding: 14px;
-  border: 1px solid rgba(40, 247, 255, 0.28);
-  border-radius: 8px;
-  background: rgba(5, 8, 22, 0.78);
+  border: 4px solid var(--ink);
+  border-radius: 18px 12px 16px 9px;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .label {
@@ -164,14 +381,15 @@ canvas {
   margin-bottom: 6px;
   color: var(--muted);
   font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-weight: 900;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .gesture-name {
   min-height: 44px;
-  font-size: clamp(1.6rem, 4vw, 2.7rem);
+  color: var(--ink);
+  font-size: clamp(1.55rem, 4vw, 2.55rem);
   font-weight: 900;
   line-height: 1;
 }
@@ -180,40 +398,37 @@ canvas {
   display: grid;
   gap: 8px;
   min-width: 170px;
-  padding: 14px;
-  border: 1px solid rgba(255, 79, 216, 0.32);
-  border-radius: 8px;
-  background: rgba(5, 8, 22, 0.78);
 }
 
 .meter {
   width: 100%;
-  height: 10px;
+  height: 14px;
   overflow: hidden;
-  border-radius: 999px;
-  background: rgba(145, 164, 190, 0.18);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: #d7c28c;
 }
 
 .meter > span {
   display: block;
   width: 0%;
   height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--pink), var(--cyan), var(--green));
-  box-shadow: 0 0 16px rgba(40, 247, 255, 0.5);
-  transition: width 180ms ease;
+  background:
+    linear-gradient(90deg, var(--coral) 0 14px, var(--yellow) 14px 28px, var(--foam) 28px 42px);
+  background-size: 42px 100%;
+  transition: width 180ms steps(6, end);
 }
 
 .meme-zone {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 14px;
-  min-height: 520px;
+  height: var(--book-height);
+  min-height: 0;
   padding: 16px;
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgba(13, 21, 50, 0.92), rgba(5, 8, 22, 0.78)),
-    var(--panel);
+  border-radius: 12px 23px 13px 18px;
+  background: var(--panel);
+  transform: rotate(0.35deg);
 }
 
 .meme-head {
@@ -225,33 +440,35 @@ canvas {
 
 h2 {
   margin: 0;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--ink);
+  font-size: 1.25rem;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  transform: rotate(-1deg);
 }
 
 button {
   min-height: 42px;
-  border: 1px solid rgba(66, 255, 159, 0.52);
-  border-radius: 8px;
+  border: 4px solid var(--ink);
+  border-radius: 17px 10px 15px 8px;
   padding: 0 14px;
-  color: #02110c;
-  background: linear-gradient(135deg, var(--green), var(--cyan));
-  box-shadow: 0 0 18px rgba(66, 255, 159, 0.2);
+  color: var(--ink);
+  background: var(--coral);
+  box-shadow: 4px 5px 0 var(--ink);
   font: inherit;
-  font-size: 0.86rem;
+  font-size: 0.94rem;
   font-weight: 900;
   cursor: pointer;
-  transition: transform 150ms ease, filter 150ms ease;
+  transition: transform 120ms steps(2, end);
 }
 
 button:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08);
+  transform: translateY(-2px) rotate(-1deg);
 }
 
 button:active {
-  transform: translateY(0);
+  transform: translateY(2px);
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
 .meme-card {
@@ -259,45 +476,43 @@ button:active {
   display: grid;
   place-items: center;
   overflow: hidden;
-  min-height: 360px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  background:
-    linear-gradient(135deg, rgba(40, 247, 255, 0.08), rgba(255, 79, 216, 0.08)),
-    #070b19;
+  min-height: 0;
+  height: 100%;
+  border: 5px solid var(--ink);
+  border-radius: 13px 20px 9px 17px;
+  background-color: #93d3cf;
+  background-image:
+    linear-gradient(90deg, rgba(8, 33, 42, 0.08) 10px, transparent 10px),
+    linear-gradient(0deg, rgba(8, 33, 42, 0.08) 10px, transparent 10px);
+  background-size: 40px 40px;
 }
 
 .meme-card::after {
-  content: "";
+  content: "blub?";
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(transparent 50%, rgba(255, 255, 255, 0.035) 50%);
-  background-size: 100% 4px;
-  mix-blend-mode: screen;
+  right: 12px;
+  top: 12px;
+  z-index: 2;
+  padding: 3px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 900;
+  transform: rotate(11deg);
 }
 
 .meme-card img {
-  width: min(100%, 480px);
-  max-height: 100%;
+  width: auto;
+  max-width: calc(100% - 26px);
+  max-height: calc(100% - 64px);
   object-fit: contain;
-  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.4));
-  animation: memeIn 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.meme-meta {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  z-index: 2;
-  color: var(--text);
-  text-shadow: 0 2px 10px #000;
-  font-size: 0.84rem;
-  font-weight: 800;
+  border: 7px solid var(--paper);
+  border-radius: 8px 4px 11px 5px;
+  box-shadow: 7px 8px 0 var(--ink);
+  filter: saturate(1.08) contrast(1.08);
+  animation: memeIn 320ms steps(4, end);
 }
 
 .history {
@@ -312,53 +527,64 @@ button:active {
   align-items: center;
   gap: 6px;
   padding: 8px 10px;
-  border: 1px solid rgba(40, 247, 255, 0.24);
-  border-radius: 999px;
-  background: rgba(5, 8, 22, 0.72);
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 800;
+  border: 3px solid var(--ink);
+  border-radius: 14px 7px 12px 8px;
+  background: var(--foam);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 900;
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
 .strip {
   display: grid;
   grid-column: 1 / -1;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0;
-  overflow: hidden;
-  border-radius: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  margin-top: 4px;
 }
 
 .gesture-tile {
-  min-height: 92px;
-  padding: 14px 10px;
-  border-right: 1px solid rgba(76, 255, 214, 0.16);
-  background: rgba(5, 8, 22, 0.55);
+  min-height: 76px;
+  padding: 10px 8px;
+  border: 4px solid var(--ink);
+  border-radius: 17px 8px 20px 10px;
+  background: var(--paper);
   text-align: center;
-  transition: background 180ms ease, color 180ms ease;
+  box-shadow: 4px 5px 0 var(--ink);
+  transition: transform 140ms steps(2, end), background 140ms steps(2, end);
 }
 
-.gesture-tile:last-child {
-  border-right: 0;
+.gesture-tile:nth-child(even) {
+  transform: rotate(1deg);
+}
+
+.gesture-tile:nth-child(odd) {
+  transform: rotate(-1deg);
 }
 
 .gesture-tile.active {
-  color: #03110e;
-  background: linear-gradient(135deg, rgba(66, 255, 159, 0.92), rgba(40, 247, 255, 0.88));
+  color: var(--ink);
+  background: var(--yellow);
+  transform: translateY(-4px) rotate(2deg);
 }
 
 .gesture-icon {
   display: block;
-  margin-bottom: 6px;
-  font-size: 1.75rem;
+  margin-bottom: 4px;
+  font-size: 1.55rem;
   line-height: 1;
 }
 
 .gesture-title {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 900;
-  text-transform: uppercase;
+  text-transform: lowercase;
 }
 
 .tooltip {
@@ -367,31 +593,65 @@ button:active {
   display: none;
   min-width: 132px;
   padding: 8px 10px;
-  border: 1px solid rgba(40, 247, 255, 0.4);
-  border-radius: 8px;
-  background: rgba(2, 5, 14, 0.92);
-  color: var(--text);
+  border: 4px solid var(--ink);
+  border-radius: 16px 9px 13px 7px;
+  background: var(--paper);
+  color: var(--ink);
   font-size: 0.75rem;
   line-height: 1.4;
   pointer-events: none;
-  box-shadow: 0 0 18px rgba(40, 247, 255, 0.22);
+  box-shadow: 4px 4px 0 var(--ink);
 }
 
 .empty-state {
   max-width: 320px;
-  color: var(--muted);
+  padding: 18px;
+  border: 4px dashed var(--ink);
+  border-radius: 20px 9px 16px 12px;
+  background: var(--paper);
+  color: var(--ink);
   text-align: center;
-  line-height: 1.55;
+  line-height: 1.45;
+  font-weight: 900;
+  transform: rotate(-2deg);
 }
 
 @keyframes memeIn {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.96);
+    transform: translateY(14px) rotate(-2deg) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) rotate(0) scale(1);
+  }
+}
+
+@keyframes bubbleDrift {
+  0% {
+    background-position: 8% 78%, 86% 22%, 63% 52%;
+  }
+  100% {
+    background-position: 8% 58%, 86% 6%, 63% 34%;
+  }
+}
+
+@keyframes dumbSwim {
+  0% {
+    margin-left: -30px;
+    margin-top: 0;
+  }
+  35% {
+    margin-left: 28px;
+    margin-top: 18px;
+  }
+  70% {
+    margin-left: -8px;
+    margin-top: -14px;
+  }
+  100% {
+    margin-left: -30px;
+    margin-top: 0;
   }
 }
 
@@ -404,15 +664,20 @@ button:active {
 
   main {
     grid-template-columns: 1fr;
+    padding: 16px;
   }
 
-  .stage,
-  .meme-zone {
-    min-height: auto;
+  main::before {
+    display: none;
   }
 
   .stage {
+    height: auto;
     aspect-ratio: 4 / 5;
+  }
+
+  .meme-zone {
+    height: 560px;
   }
 
   .hud {
@@ -426,10 +691,6 @@ button:active {
   .strip {
     grid-template-columns: repeat(2, 1fr);
   }
-
-  .gesture-tile {
-    border-bottom: 1px solid rgba(76, 255, 214, 0.16);
-  }
 }
 
 @media (max-width: 520px) {
@@ -438,12 +699,21 @@ button:active {
     padding-top: 14px;
   }
 
+  main {
+    padding: 12px;
+  }
+
   .meme-zone {
+    height: 500px;
     padding: 12px;
   }
 
   .meme-card {
-    min-height: 300px;
+    min-height: 0;
+  }
+
+  .fish {
+    opacity: 0.42;
   }
 
   button,

@@ -16,15 +16,29 @@ const gestureLabels = {
   thumbsup: { name: "Thumbs Up", icon: "👍" },
   pointing: { name: "Pointing", icon: "👆" },
   callme: { name: "Call Me", icon: "🤙" },
-  fist: { name: "Fist", icon: "✊" }
+  fist: { name: "Fist", icon: "✊" },
+  openpalm: { name: "Open Palm", icon: "🖐️" },
+  rock: { name: "Rock", icon: "🤘" },
+  three: { name: "Three", icon: "3" },
+  four: { name: "Four", icon: "4" },
+  pinch: { name: "Pinch", icon: "👌" },
+  lshape: { name: "L Shape", icon: "L" },
+  nosescrunch: { name: "Nose Scrunch", icon: "😤" }
 };
 
 const memes = [
-  { id: 1, name: "Hide the Pain Harold", gesture: "peace", url: "https://i.imgflip.com/gk5el.jpg" },
-  { id: 2, name: "Leonardo Dicaprio Cheers", gesture: "thumbsup", url: "https://i.imgflip.com/39t1o.jpg" },
-  { id: 3, name: "X, X Everywhere", gesture: "pointing", url: "https://i.imgflip.com/1ihzfe.jpg" },
+  { id: 1, name: "Monkey Puppet", gesture: "peace", url: "https://i.imgflip.com/2gnnjh.jpg" },
+  { id: 2, name: "Success Kid", gesture: "thumbsup", url: "https://i.imgflip.com/1bhk.jpg" },
+  { id: 3, name: "Pointing Up Monkey", gesture: "pointing", url: "assets/pointing-up-monkey.gif" },
   { id: 4, name: "Drake Hotline Bling", gesture: "callme", url: "https://i.imgflip.com/30b1gx.jpg" },
-  { id: 5, name: "Success Kid", gesture: "fist", url: "https://i.imgflip.com/1bhk.jpg" }
+  { id: 5, name: "Success Kid", gesture: "fist", url: "https://i.imgflip.com/1bhk.jpg" },
+  { id: 6, name: "Bernie Asking", gesture: "openpalm", url: "https://i.imgflip.com/3oevdk.jpg" },
+  { id: 7, name: "Two Buttons", gesture: "rock", url: "https://i.imgflip.com/1g8my4.jpg" },
+  { id: 8, name: "Is This A Pigeon", gesture: "three", url: "https://i.imgflip.com/1o00in.jpg" },
+  { id: 9, name: "Oprah You Get A", gesture: "four", url: "https://i.imgflip.com/gtj5t.jpg" },
+  { id: 10, name: "Roll Safe Think About It", gesture: "pinch", url: "https://i.imgflip.com/1h7in3.jpg" },
+  { id: 11, name: "Look At Me", gesture: "lshape", url: "https://i.imgflip.com/hmt3v.jpg" },
+  { id: 12, name: "Nose Scrunch Face", gesture: "nosescrunch", url: "assets/scrunch-face.jpg" }
 ];
 
 const fingerTips = [4, 8, 12, 16, 20];
@@ -33,6 +47,7 @@ let stableGesture = null;
 let stableFrames = 0;
 let currentConfidence = 0;
 let lastLandmarks = [];
+let latestExpression = { gesture: null, score: 0 };
 let gestureHistory = [];
 let audioContext = null;
 
@@ -106,6 +121,10 @@ function thumbUp(landmarks) {
   return thumbExtended(landmarks) && landmarks[4].y < landmarks[3].y && landmarks[4].y < landmarks[2].y;
 }
 
+function thumbNearIndex(landmarks) {
+  return distance(landmarks[4], landmarks[8]) < Math.max(distance(landmarks[5], landmarks[17]), 0.001) * 0.45;
+}
+
 function nearPalm(landmarks, tip) {
   const palm = landmarks[0];
   const palmScale = Math.max(distance(landmarks[0], landmarks[9]), 0.001);
@@ -124,6 +143,7 @@ function detectGesture(landmarks) {
   const pinkyCurled = isFingerCurled(landmarks, 20, 18, palm);
   const thumbIsExtended = thumbExtended(landmarks);
   const thumbIsUp = thumbUp(landmarks);
+  const thumbIsNearIndex = thumbNearIndex(landmarks);
   const allNearPalm = fingerTips.every((tip) => nearPalm(landmarks, tip));
   const candidates = [];
 
@@ -147,16 +167,75 @@ function detectGesture(landmarks) {
     gesture: "fist",
     score: score([allNearPalm, indexCurled, middleCurled, ringCurled, pinkyCurled, !thumbIsExtended || nearPalm(landmarks, 4)])
   });
+  candidates.push({
+    gesture: "openpalm",
+    score: score([indexUp, middleUp, ringUp, pinkyUp, thumbIsExtended])
+  });
+  candidates.push({
+    gesture: "rock",
+    score: score([indexUp, !middleUp || middleCurled, !ringUp || ringCurled, pinkyUp, distance(landmarks[8], landmarks[20]) > 0.12])
+  });
+  candidates.push({
+    gesture: "three",
+    score: score([indexUp, middleUp, ringUp, !pinkyUp || pinkyCurled, !thumbIsExtended || thumbIsNearIndex])
+  });
+  candidates.push({
+    gesture: "four",
+    score: score([indexUp, middleUp, ringUp, pinkyUp, !thumbIsExtended || thumbIsNearIndex])
+  });
+  candidates.push({
+    gesture: "pinch",
+    score: score([thumbIsNearIndex, middleUp, ringUp, pinkyUp, distance(landmarks[4], landmarks[8]) < 0.08])
+  });
+  candidates.push({
+    gesture: "lshape",
+    score: score([thumbIsExtended, indexUp, middleCurled, ringCurled, pinkyCurled, distance(landmarks[4], landmarks[8]) > 0.18])
+  });
 
   const best = candidates.sort((a, b) => b.score - a.score)[0];
   return best.score >= 0.66 ? best : { gesture: null, score: best.score };
+}
+
+function ratioDistance(landmarks, a, b, scale) {
+  return distance(landmarks[a], landmarks[b]) / Math.max(scale, 0.001);
+}
+
+function detectFaceExpression(faceLandmarks) {
+  if (!faceLandmarks || !faceLandmarks.length) {
+    return { gesture: null, score: 0 };
+  }
+
+  const faceWidth = distance(faceLandmarks[234], faceLandmarks[454]);
+  const leftEyeOpen = ratioDistance(faceLandmarks, 159, 145, faceWidth);
+  const rightEyeOpen = ratioDistance(faceLandmarks, 386, 374, faceWidth);
+  const eyeSquint = (leftEyeOpen + rightEyeOpen) / 2;
+  const mouthOpen = ratioDistance(faceLandmarks, 13, 14, faceWidth);
+  const mouthWidth = ratioDistance(faceLandmarks, 61, 291, faceWidth);
+  const noseWrinkle = ratioDistance(faceLandmarks, 6, 168, faceWidth);
+
+  const scrunchScore = score([
+    eyeSquint < 0.035,
+    mouthOpen < 0.045,
+    mouthWidth < 0.38,
+    noseWrinkle < 0.105
+  ]);
+
+  return scrunchScore >= 0.75
+    ? { gesture: "nosescrunch", score: Math.min(0.98, scrunchScore) }
+    : { gesture: null, score: scrunchScore };
+}
+
+function onFaceResults(results) {
+  latestExpression = results.multiFaceLandmarks && results.multiFaceLandmarks.length
+    ? detectFaceExpression(results.multiFaceLandmarks[0])
+    : { gesture: null, score: 0 };
 }
 
 function score(checks) {
   return checks.filter(Boolean).length / checks.length;
 }
 
-function showMeme(meme, forced = false) {
+function showMeme(meme) {
   const label = gestureLabels[meme.gesture];
   const image = new Image();
   image.src = meme.url;
@@ -165,20 +244,10 @@ function showMeme(meme, forced = false) {
   image.onerror = () => {
     memeCard.innerHTML = `
       <div class="empty-state">Could not load ${meme.name} from the image host. Try refreshing or pick another meme.</div>
-      <div class="meme-meta">
-        <span>${label.icon} ${meme.name}</span>
-        <span>Image blocked</span>
-      </div>
     `;
   };
 
-  memeCard.innerHTML = `
-    <div class="meme-meta">
-      <span>${label.icon} ${meme.name}</span>
-      <span>${forced ? "Random pick" : label.name}</span>
-    </div>
-  `;
-  memeCard.prepend(image);
+  memeCard.replaceChildren(image);
 }
 
 function setActiveGesture(gesture, confidence) {
@@ -244,15 +313,18 @@ function onResults(results) {
 
   canvasCtx.save();
   canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
-  canvasCtx.scale(-1, 1);
-  canvasCtx.translate(-canvasElement.width, 0);
 
   if (results.multiHandLandmarks && results.multiHandLandmarks.length) {
     const landmarks = results.multiHandLandmarks[0];
     lastLandmarks = landmarks;
-    drawConnectors(canvasCtx, landmarks, HAND_CONNECTIONS, { color: "#28f7ff", lineWidth: 4 });
-    drawLandmarks(canvasCtx, landmarks, { color: "#ff4fd8", lineWidth: 2, radius: 4 });
-    const detected = detectGesture(landmarks);
+    results.multiHandLandmarks.forEach((handLandmarks) => {
+      drawConnectors(canvasCtx, handLandmarks, HAND_CONNECTIONS, { color: "#28f7ff", lineWidth: 4 });
+      drawLandmarks(canvasCtx, handLandmarks, { color: "#ff4fd8", lineWidth: 2, radius: 4 });
+    });
+    const handDetected = detectGesture(landmarks);
+    const detected = latestExpression.gesture && latestExpression.score >= 0.75
+      ? latestExpression
+      : handDetected;
 
     if (detected.gesture === stableGesture) {
       stableFrames += 1;
@@ -262,13 +334,24 @@ function onResults(results) {
     }
 
     setActiveGesture(stableFrames >= 3 ? detected.gesture : activeGesture, detected.score);
-    cameraStatus.textContent = "Tracking live";
+    cameraStatus.textContent = latestExpression.gesture ? "Tracking face" : "Tracking live";
   } else {
     lastLandmarks = [];
-    stableGesture = null;
-    stableFrames = 0;
-    setActiveGesture(null, 0);
-    cameraStatus.textContent = "Searching hand";
+    if (latestExpression.gesture && latestExpression.score >= 0.75) {
+      if (latestExpression.gesture === stableGesture) {
+        stableFrames += 1;
+      } else {
+        stableGesture = latestExpression.gesture;
+        stableFrames = 1;
+      }
+      setActiveGesture(stableFrames >= 3 ? latestExpression.gesture : activeGesture, latestExpression.score);
+      cameraStatus.textContent = "Tracking face";
+    } else {
+      stableGesture = null;
+      stableFrames = 0;
+      setActiveGesture(null, 0);
+      cameraStatus.textContent = "Searching hand";
+    }
   }
 
   canvasCtx.restore();
@@ -279,18 +362,29 @@ async function start() {
     const hands = new Hands({
       locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
     });
+    const faceMesh = new FaceMesh({
+      locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+    });
 
     hands.setOptions({
-      maxNumHands: 1,
+      maxNumHands: 2,
       modelComplexity: 1,
       minDetectionConfidence: 0.62,
       minTrackingConfidence: 0.55
     });
 
     hands.onResults(onResults);
+    faceMesh.setOptions({
+      maxNumFaces: 1,
+      refineLandmarks: true,
+      minDetectionConfidence: 0.55,
+      minTrackingConfidence: 0.5
+    });
+    faceMesh.onResults(onFaceResults);
 
     const camera = new Camera(videoElement, {
       onFrame: async () => {
+        await faceMesh.send({ image: videoElement });
         await hands.send({ image: videoElement });
       },
       width: 960,

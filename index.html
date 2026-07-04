@@ -3,19 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gesture Meme Reactor</title>
+  <title>Finding Meme-o</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
   <script src="app.js" defer></script>
 </head>
 <body>
+  <div class="doodle-sea" aria-hidden="true">
+    <div class="fish fish-a"><span class="eye"></span><span class="mouth"></span></div>
+    <div class="fish fish-b"><span class="eye"></span><span class="mouth"></span></div>
+    <div class="fish fish-c"><span class="eye"></span><span class="mouth"></span></div>
+    <div class="fish fish-d"><span class="eye"></span><span class="mouth"></span></div>
+    <div class="weed weed-a"></div>
+    <div class="weed weed-b"></div>
+    <div class="weed weed-c"></div>
+    <div class="weed weed-d"></div>
+  </div>
   <div class="app">
     <header>
       <div>
-        <h1>Meme Reactor</h1>
-        <p class="subtitle">Flash a hand pose at your camera and the page hunts down its matching meme in real time.</p>
+        <h1>Finding Meme-o</h1>
+        <p class="subtitle">Catching the best meme-o's</p>
       </div>
       <div class="status-pill" id="cameraStatus">Starting camera</div>
     </header>
@@ -42,14 +56,14 @@
 
       <section class="meme-zone" aria-label="Matching meme display">
         <div class="meme-head">
-          <h2>Matched Meme</h2>
-          <button id="randomButton" type="button">Random meme</button>
+          <h2>Meme Catch</h2>
+          <button id="randomButton" type="button">Random catch</button>
         </div>
         <div class="meme-card" id="memeCard">
           <div class="empty-state">Waiting for a confident pose. Try peace, thumbs up, pointing, call me, or fist.</div>
         </div>
         <div>
-          <span class="label">Recent gestures</span>
+          <span class="label">Recent catches</span>
           <div class="history" id="history"></div>
         </div>
       </section>
