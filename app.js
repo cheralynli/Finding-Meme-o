@@ -15,6 +15,7 @@ const gestureLabels = {
   peace: { name: "Peace", icon: "✌️" },
   thumbsup: { name: "Thumbs Up", icon: "👍" },
   pointing: { name: "Pointing", icon: "👆" },
+  chinpoint: { name: "Chin Point", icon: "🤔" },
   callme: { name: "Call Me", icon: "🤙" },
   fist: { name: "Fist", icon: "✊" },
   openpalm: { name: "Open Palm", icon: "🖐️" },
@@ -22,23 +23,28 @@ const gestureLabels = {
   three: { name: "Three", icon: "3" },
   four: { name: "Four", icon: "4" },
   pinch: { name: "Pinch", icon: "👌" },
+  heart: { name: "Heart", icon: "♡" },
   lshape: { name: "L Shape", icon: "L" },
-  nosescrunch: { name: "Nose Scrunch", icon: "😤" }
+  nosescrunch: { name: "Nose Scrunch", icon: "😤" },
+  handshead: { name: "Hands on Head", icon: "🙆" }
 };
 
 const memes = [
   { id: 1, name: "Monkey Puppet", gesture: "peace", url: "https://i.imgflip.com/2gnnjh.jpg" },
   { id: 2, name: "Success Kid", gesture: "thumbsup", url: "https://i.imgflip.com/1bhk.jpg" },
   { id: 3, name: "Pointing Up Monkey", gesture: "pointing", url: "assets/pointing-up-monkey.gif" },
-  { id: 4, name: "Drake Hotline Bling", gesture: "callme", url: "https://i.imgflip.com/30b1gx.jpg" },
-  { id: 5, name: "Success Kid", gesture: "fist", url: "https://i.imgflip.com/1bhk.jpg" },
-  { id: 6, name: "Bernie Asking", gesture: "openpalm", url: "https://i.imgflip.com/3oevdk.jpg" },
-  { id: 7, name: "Two Buttons", gesture: "rock", url: "https://i.imgflip.com/1g8my4.jpg" },
-  { id: 8, name: "Is This A Pigeon", gesture: "three", url: "https://i.imgflip.com/1o00in.jpg" },
-  { id: 9, name: "Oprah You Get A", gesture: "four", url: "https://i.imgflip.com/gtj5t.jpg" },
-  { id: 10, name: "Roll Safe Think About It", gesture: "pinch", url: "https://i.imgflip.com/1h7in3.jpg" },
-  { id: 11, name: "Look At Me", gesture: "lshape", url: "https://i.imgflip.com/hmt3v.jpg" },
-  { id: 12, name: "Nose Scrunch Face", gesture: "nosescrunch", url: "assets/scrunch-face.jpg" }
+  { id: 4, name: "Thinking Monkey", gesture: "chinpoint", url: "assets/thinking-monkey.jpeg" },
+  { id: 5, name: "Drake Hotline Bling", gesture: "callme", url: "https://i.imgflip.com/30b1gx.jpg" },
+  { id: 6, name: "Success Kid", gesture: "fist", url: "https://i.imgflip.com/1bhk.jpg" },
+  { id: 7, name: "Bernie Asking", gesture: "openpalm", url: "https://i.imgflip.com/3oevdk.jpg" },
+  { id: 8, name: "Two Buttons", gesture: "rock", url: "https://i.imgflip.com/1g8my4.jpg" },
+  { id: 9, name: "Is This A Pigeon", gesture: "three", url: "https://i.imgflip.com/1o00in.jpg" },
+  { id: 10, name: "Oprah You Get A", gesture: "four", url: "https://i.imgflip.com/gtj5t.jpg" },
+  { id: 11, name: "Roll Safe Think About It", gesture: "pinch", url: "https://i.imgflip.com/1h7in3.jpg" },
+  { id: 12, name: "Look At Me", gesture: "lshape", url: "https://i.imgflip.com/hmt3v.jpg" },
+  { id: 13, name: "Nose Scrunch Face", gesture: "nosescrunch", url: "assets/scrunch-face.jpg" },
+  { id: 14, name: "Finger Heart Panda", gesture: "heart", url: "assets/finger-heart-panda.jpg" },
+  { id: 15, name: "Hands on Head Panda", gesture: "handshead", url: "assets/hands-on-head-panda.jpeg" }
 ];
 
 const fingerTips = [4, 8, 12, 16, 20];
@@ -48,6 +54,7 @@ let stableFrames = 0;
 let currentConfidence = 0;
 let lastLandmarks = [];
 let latestExpression = { gesture: null, score: 0 };
+let latestFaceLandmarks = null;
 let gestureHistory = [];
 let audioContext = null;
 
@@ -122,7 +129,7 @@ function thumbUp(landmarks) {
 }
 
 function thumbNearIndex(landmarks) {
-  return distance(landmarks[4], landmarks[8]) < Math.max(distance(landmarks[5], landmarks[17]), 0.001) * 0.45;
+  return distance(landmarks[4], landmarks[8]) < Math.max(distance(landmarks[5], landmarks[17]), 0.001) * 0.72;
 }
 
 function nearPalm(landmarks, tip) {
@@ -144,8 +151,19 @@ function detectGesture(landmarks) {
   const thumbIsExtended = thumbExtended(landmarks);
   const thumbIsUp = thumbUp(landmarks);
   const thumbIsNearIndex = thumbNearIndex(landmarks);
+  const palmWidth = Math.max(distance(landmarks[5], landmarks[17]), 0.001);
+  const thumbIndexDistance = distance(landmarks[4], landmarks[8]);
+  const indexExtension = distance(landmarks[8], landmarks[6]);
+  const thumbIndexTouching = thumbIndexDistance < palmWidth * 0.52;
+  const indexBentForHeart = !indexUp || indexExtension < palmWidth * 0.58;
+  const supportingFingersCurled = [middleCurled, ringCurled, pinkyCurled].filter(Boolean).length;
   const allNearPalm = fingerTips.every((tip) => nearPalm(landmarks, tip));
+  const heartScore = score([thumbIndexTouching, indexBentForHeart, supportingFingersCurled >= 2, thumbIndexDistance < 0.12, !middleUp || middleCurled, !ringUp || ringCurled]);
   const candidates = [];
+
+  if (heartScore >= 0.84) {
+    return { gesture: "heart", score: heartScore };
+  }
 
   candidates.push({
     gesture: "peace",
@@ -157,7 +175,7 @@ function detectGesture(landmarks) {
   });
   candidates.push({
     gesture: "pointing",
-    score: score([indexUp, !middleUp || middleCurled, !ringUp || ringCurled, !pinkyUp || pinkyCurled, !thumbIsExtended || distance(landmarks[4], landmarks[8]) < 0.24])
+    score: score([indexUp, indexExtension > palmWidth * 0.48, middleCurled, ringCurled, pinkyCurled, thumbIndexDistance > palmWidth * 0.68, distance(landmarks[8], landmarks[0]) > distance(landmarks[6], landmarks[0])])
   });
   candidates.push({
     gesture: "callme",
@@ -188,6 +206,10 @@ function detectGesture(landmarks) {
     score: score([thumbIsNearIndex, middleUp, ringUp, pinkyUp, distance(landmarks[4], landmarks[8]) < 0.08])
   });
   candidates.push({
+    gesture: "heart",
+    score: heartScore >= 0.84 ? heartScore : 0
+  });
+  candidates.push({
     gesture: "lshape",
     score: score([thumbIsExtended, indexUp, middleCurled, ringCurled, pinkyCurled, distance(landmarks[4], landmarks[8]) > 0.18])
   });
@@ -212,22 +234,97 @@ function detectFaceExpression(faceLandmarks) {
   const mouthOpen = ratioDistance(faceLandmarks, 13, 14, faceWidth);
   const mouthWidth = ratioDistance(faceLandmarks, 61, 291, faceWidth);
   const noseWrinkle = ratioDistance(faceLandmarks, 6, 168, faceWidth);
+  const lipsPuckered = mouthWidth < 0.32 && mouthOpen < 0.026;
 
   const scrunchScore = score([
-    eyeSquint < 0.035,
-    mouthOpen < 0.045,
-    mouthWidth < 0.38,
-    noseWrinkle < 0.105
+    eyeSquint < 0.023,
+    lipsPuckered,
+    mouthWidth < 0.32,
+    noseWrinkle < 0.085,
+    faceLandmarks[1].y > faceLandmarks[6].y
   ]);
 
-  return scrunchScore >= 0.75
+  return scrunchScore >= 1
     ? { gesture: "nosescrunch", score: Math.min(0.98, scrunchScore) }
     : { gesture: null, score: scrunchScore };
 }
 
+function detectHandsOnHead(handSets) {
+  if (!latestFaceLandmarks || !handSets || handSets.length < 2) {
+    return { gesture: null, score: 0 };
+  }
+
+  const faceWidth = distance(latestFaceLandmarks[234], latestFaceLandmarks[454]);
+  const faceHeight = distance(latestFaceLandmarks[10], latestFaceLandmarks[152]);
+  const upperFaceY = latestFaceLandmarks[168].y;
+  const headTargets = [10, 21, 54, 67, 103, 251, 284, 297, 332, 127, 356];
+
+  const handNearHead = (handLandmarks) => {
+    const handPoints = [0, 4, 8, 12, 16, 20];
+    const closest = Math.min(...handPoints.flatMap((handIndex) =>
+      headTargets.map((faceIndex) => distance(handLandmarks[handIndex], latestFaceLandmarks[faceIndex]))
+    ));
+    const highestPoint = Math.min(...handPoints.map((handIndex) => handLandmarks[handIndex].y));
+
+    return score([
+      closest < faceWidth * 0.58,
+      highestPoint < upperFaceY + faceHeight * 0.18,
+      handLandmarks[0].y < latestFaceLandmarks[152].y
+    ]);
+  };
+
+  const sortedHands = handSets
+    .map((handLandmarks) => handNearHead(handLandmarks))
+    .sort((a, b) => b - a);
+  const handsHeadScore = (sortedHands[0] + sortedHands[1]) / 2;
+
+  return handsHeadScore >= 0.72
+    ? { gesture: "handshead", score: Math.min(0.98, handsHeadScore) }
+    : { gesture: null, score: handsHeadScore };
+}
+
+function detectChinPoint(handSets) {
+  if (!latestFaceLandmarks || !handSets || !handSets.length) {
+    return { gesture: null, score: 0 };
+  }
+
+  const faceWidth = distance(latestFaceLandmarks[234], latestFaceLandmarks[454]);
+  const faceBottom = latestFaceLandmarks[152].y;
+  const faceCenter = latestFaceLandmarks[1].y;
+  const chinTargets = [13, 14, 17, 18, 152, 200];
+
+  const handScore = (handLandmarks) => {
+    const palm = handLandmarks[0];
+    const indexNearChin = Math.min(...chinTargets.map((faceIndex) =>
+      distance(handLandmarks[8], latestFaceLandmarks[faceIndex])
+    ));
+    const middleCurled = isFingerCurled(handLandmarks, 12, 10, palm);
+    const ringCurled = isFingerCurled(handLandmarks, 16, 14, palm);
+    const pinkyCurled = isFingerCurled(handLandmarks, 20, 18, palm);
+
+    return score([
+      indexNearChin < faceWidth * 0.38,
+      handLandmarks[8].y > faceCenter,
+      handLandmarks[8].y < faceBottom + faceWidth * 0.28,
+      middleCurled,
+      ringCurled,
+      pinkyCurled
+    ]);
+  };
+
+  const chinPointScore = Math.max(...handSets.map((handLandmarks) => handScore(handLandmarks)));
+
+  return chinPointScore >= 0.75
+    ? { gesture: "chinpoint", score: Math.min(0.98, chinPointScore) }
+    : { gesture: null, score: chinPointScore };
+}
+
 function onFaceResults(results) {
-  latestExpression = results.multiFaceLandmarks && results.multiFaceLandmarks.length
-    ? detectFaceExpression(results.multiFaceLandmarks[0])
+  latestFaceLandmarks = results.multiFaceLandmarks && results.multiFaceLandmarks.length
+    ? results.multiFaceLandmarks[0]
+    : null;
+  latestExpression = latestFaceLandmarks
+    ? detectFaceExpression(latestFaceLandmarks)
     : { gesture: null, score: 0 };
 }
 
@@ -321,8 +418,14 @@ function onResults(results) {
       drawConnectors(canvasCtx, handLandmarks, HAND_CONNECTIONS, { color: "#28f7ff", lineWidth: 4 });
       drawLandmarks(canvasCtx, handLandmarks, { color: "#ff4fd8", lineWidth: 2, radius: 4 });
     });
+    const handsHeadDetected = detectHandsOnHead(results.multiHandLandmarks);
+    const chinPointDetected = detectChinPoint(results.multiHandLandmarks);
     const handDetected = detectGesture(landmarks);
-    const detected = latestExpression.gesture && latestExpression.score >= 0.75
+    const detected = handsHeadDetected.gesture && handsHeadDetected.score >= 0.72
+      ? handsHeadDetected
+      : chinPointDetected.gesture && chinPointDetected.score >= 0.75
+      ? chinPointDetected
+      : latestExpression.gesture && latestExpression.score >= 0.98
       ? latestExpression
       : handDetected;
 
@@ -334,17 +437,17 @@ function onResults(results) {
     }
 
     setActiveGesture(stableFrames >= 3 ? detected.gesture : activeGesture, detected.score);
-    cameraStatus.textContent = latestExpression.gesture ? "Tracking face" : "Tracking live";
+    cameraStatus.textContent = handsHeadDetected.gesture || chinPointDetected.gesture ? "Tracking hands + face" : latestExpression.gesture && latestExpression.score >= 0.98 ? "Tracking face" : "Tracking live";
   } else {
     lastLandmarks = [];
-    if (latestExpression.gesture && latestExpression.score >= 0.75) {
+    if (latestExpression.gesture && latestExpression.score >= 0.98) {
       if (latestExpression.gesture === stableGesture) {
         stableFrames += 1;
       } else {
         stableGesture = latestExpression.gesture;
         stableFrames = 1;
       }
-      setActiveGesture(stableFrames >= 3 ? latestExpression.gesture : activeGesture, latestExpression.score);
+      setActiveGesture(stableFrames >= 6 ? latestExpression.gesture : activeGesture, latestExpression.score);
       cameraStatus.textContent = "Tracking face";
     } else {
       stableGesture = null;
