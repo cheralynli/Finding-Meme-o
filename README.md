@@ -1,6 +1,6 @@
 # Finding Meme-o
 
-A webcam-powered meme catcher that uses hand gestures and facial cues to summon cursed memes. It started as a gesture-controlled meme site and became an under-the-sea, hand-drawn, notebook-looking chaos machine.
+A webcam-powered meme catcher that uses hand gestures and facial cues to summon cursed memes.
 
 <p align="center">
   <img src="assets/demo.gif" alt="Finding Meme-o demo" width="720" />
@@ -84,14 +84,6 @@ Allow camera access when the browser asks.
 ## Dependencies
 
 The app is plain HTML, CSS, and JavaScript. No build step is needed.
-
-External CDN dependencies:
-
-- Google Fonts: Gaegu
-- MediaPipe Camera Utils
-- MediaPipe Drawing Utils
-- MediaPipe Hands
-- MediaPipe Face Mesh
 
 Some meme images are stored locally in `assets/`, and some are loaded from hosted image URLs.
 
